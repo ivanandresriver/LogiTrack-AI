@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LogiTrack AI · Plataforma Inteligente de Gestión Logística</title>
+  <style>
+    :root {
+      --bg-main: #0b0e14;
+      --bg-sidebar: #10151f;
+      --bg-card: #151b26;
+      --bg-card-hover: #1b2332;
+      --bg-input: #1d2534;
+      --border: #252f42;
+      --blue: #4da3ff;
+      --blue-bg: rgba(77, 163, 255, 0.14);
+      --green: #4ade80;
+      --green-bg: rgba(74, 222, 128, 0.12);
+      --purple: #a78bfa;
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.1);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.14);
+      --text-main: #f1f5f9;
+      --text-muted: #8b9bb4;
+      --text-dim: #5c6b84;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg-main); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
+    .hidden { display: none !important; }
+
+    /* ================= PANTALLA 01: LOGIN ================= */
+    .login-screen { display: grid; grid-template-columns: 1.05fr 0.95fr; min-height: 100vh; }
+    .login-left {
+      background: linear-gradient(160deg, #121824 0%, #0d121b 100%);
+      padding: 44px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.25rem; color: #fff; }
+    .brand-icon {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      display: flex; align-items: center; justify-content: center; font-size: 1rem;
+    }
+    .pill-tag {
+      display: inline-block; background: var(--green-bg); color: var(--green);
+      border: 1px solid rgba(74, 222, 128, 0.25); font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.06em; padding: 5px 12px; border-radius: 6px; margin-bottom: 18px;
+    }
+    .hero-title { font-size: 2.5rem; font-weight: 800; line-height: 1.15; margin-bottom: 14px; letter-spacing: -0.02em; }
+    .hero-sub { color: var(--text-muted); font-size: 1.02rem; line-height: 1.5; max-width: 440px; margin-bottom: 28px; }
+    .route-graphic {
+      background: #17202e; border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; position: relative; overflow: hidden; margin-bottom: 28px;
+    }
+    .route-badge {
+      position: absolute; top: 14px; left: 14px; background: rgba(11, 14, 20, 0.8);
+      border: 1px solid var(--border); color: var(--text-muted); font-size: 0.68rem;
+      font-weight: 600; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.04em;
+    }
+    .login-metrics { display: flex; gap: 48px; }
+    .login-metrics h3 { font-size: 1.6rem; font-weight: 700; color: #fff; }
+    .login-metrics p { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .login-footer-tags { font-size: 0.7rem; color: var(--text-dim); letter-spacing: 0.08em; margin-top: 20px; }
+
+    .login-right {
+      background: var(--bg-main); padding: 44px 64px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .login-box { max-width: 430px; width: 100%; margin: 0 auto; }
+    .step-label { color: var(--blue); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; margin-bottom: 8px; }
+    .login-box h2 { font-size: 1.85rem; font-weight: 700; margin-bottom: 6px; }
+    .login-box > p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 26px; }
+    .form-group { margin-bottom: 18px; }
+    .form-group label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 7px; }
+    .form-input {
+      width: 100%; background: var(--bg-input); border: 1px solid var(--border);
+      color: var(--text-main); padding: 12px 14px; border-radius: 9px; font-size: 0.92rem; outline: none;
+    }
+    .form-input:focus { border-color: var(--blue); }
+    .role-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: var(--bg-card); padding: 5px; border-radius: 10px; border: 1px solid var(--border); }
+    .role-btn {
+      background: transparent; border: 1px solid transparent; color: var(--text-muted);
+      padding: 10px; border-radius: 7px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 7px; transition: 0.2s;
+    }
+    .role-btn.active { background: #1e293b; border-color: rgba(77, 163, 255, 0.4); color: var(--blue); }
+    .btn-primary {
+      width: 100%; background: var(--blue); color: #061121; border: none; padding: 13px 18px;
+      border-radius: 9px; font-weight: 700; font-size: 0.95rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; margin-top: 22px; transition: 0.2s;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .public-track-link {
+      display: block; text-align: center; color: var(--green); font-size: 0.84rem;
+      font-weight: 600; margin-top: 18px; cursor: pointer; text-decoration: none;
+    }
+    .public-track-link:hover { text-decoration: underline; }
+    .security-note { text-align: center; font-size: 0.74rem; color: var(--text-dim); margin-top: 14px; }
+    .demo-notice {
+      margin-top: 20px; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 15px;
+    }
+    .demo-notice span { display: block; color: var(--blue); font-size: 0.7rem; font-weight: 700; margin-bottom: 3px; }
+    .demo-notice p { font-size: 0.78rem; color: var(--text-muted); }
+
+    /* ================= LAYOUT APP PRINCIPAL ================= */
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 245px; background: var(--bg-sidebar); border-right: 1px solid var(--border);
+      padding: 24px 16px; display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0;
+    }
+    .sidebar-sub { font-size: 0.65rem; color: var(--text-dim); letter-spacing: 0.08em; margin-top: 4px; margin-left: 40px; }
+    .nav-section-title { font-size: 0.68rem; color: var(--text-dim); letter-spacing: 0.08em; margin: 28px 0 10px 10px; font-weight: 700; }
+    .nav-list { display: flex; flex-direction: column; gap: 6px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 9px;
+      color: var(--text-muted); font-size: 0.88rem; font-weight: 500; cursor: pointer;
+      border: 1px solid transparent; transition: 0.15s;
+    }
+    .nav-item:hover { background: rgba(255, 255, 255, 0.03); color: #fff; }
+    .nav-item.active { background: #192334; border-color: rgba(77, 163, 255, 0.25); color: #fff; font-weight: 600; }
+    .nav-num { font-size: 0.74rem; color: var(--text-dim); font-weight: 700; }
+    .nav-item.active .nav-num { color: var(--blue); }
+
+    .sidebar-bottom { display: flex; flex-direction: column; gap: 14px; }
+    .dataset-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 13px;
+    }
+    .status-dot-row { display: flex; align-items: center; gap: 7px; font-size: 0.72rem; font-weight: 700; color: var(--green); margin-bottom: 5px; }
+    .dot-green { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dataset-card p { font-size: 0.76rem; color: var(--text-muted); }
+    .dataset-card small { display: block; font-size: 0.7rem; color: var(--text-dim); margin-top: 3px; }
+    .profile-row { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; }
+    .profile-row span { font-size: 0.8rem; font-weight: 600; color: var(--text-main); }
+    .logout-btn { background: none; border: none; color: var(--text-dim); font-size: 0.75rem; cursor: pointer; }
+    .logout-btn:hover { color: var(--red); }
+
+    .main-content { flex: 1; padding: 28px 36px; display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+    .breadcrumb { font-size: 0.72rem; font-weight: 700; color: var(--blue); letter-spacing: 0.08em; margin-bottom: 6px; }
+    .page-title { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.01em; }
+    .page-sub { font-size: 0.88rem; color: var(--text-muted); margin-top: 4px; }
+    .status-pill {
+      display: flex; align-items: center; gap: 8px; background: var(--bg-card);
+      border: 1px solid var(--border); padding: 7px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; color: var(--green);
+    }
+
+    /* ================= TARJETAS Y GRID DASHBOARD ================= */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 18px; }
+    .kpi-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .kpi-card .label { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px; }
+    .kpi-card .val { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .kpi-card .sub { font-size: 0.74rem; color: var(--text-dim); }
+    .c-blue { color: var(--blue); }
+    .c-green { color: var(--green); }
+
+    .alert-banner {
+      background: var(--amber-bg); border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 10px; padding: 12px 16px; font-size: 0.83rem; color: #fcd34d;
+      display: flex; align-items: center; gap: 10px; margin-bottom: 20px;
+    }
+
+    .charts-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; margin-bottom: 18px; }
+    .panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
+    .panel h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px; }
+    .panel .panel-sub { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 20px; }
+
+    .bar-list { display: flex; flex-direction: column; gap: 15px; }
+    .bar-row { display: grid; grid-template-columns: 100px 1fr 68px; align-items: center; gap: 14px; font-size: 0.84rem; }
+    .bar-track { height: 11px; background: #1e2636; border-radius: 6px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--blue); border-radius: 6px; transition: width 0.5s ease; }
+    .bar-fill.top { background: var(--green); }
+    .bar-val { text-align: right; color: var(--text-muted); font-weight: 600; font-size: 0.8rem; }
+    .bar-val.top { color: var(--green); }
+    .panel-foot { font-size: 0.72rem; color: var(--text-dim); margin-top: 18px; }
+
+    .donut-wrap { display: flex; align-items: center; justify-content: space-around; gap: 16px; margin-top: 10px; }
+    .legend-list { display: flex; flex-direction: column; gap: 12px; }
+    .legend-item { display: flex; align-items: center; gap: 9px; font-size: 0.82rem; color: var(--text-muted); }
+    .legend-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+    .bottom-cards { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; }
+    .action-tag { font-size: 0.7rem; font-weight: 700; color: var(--green); letter-spacing: 0.06em; margin-bottom: 6px; }
+    .btn-subtle {
+      width: 100%; background: #1c273b; border: 1px solid rgba(77, 163, 255, 0.25);
+      color: var(--blue); padding: 12px 16px; border-radius: 9px; font-size: 0.85rem;
+      font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin-top: 14px;
+    }
+    .btn-subtle:hover { background: #23314a; }
+
+    /* ================= EXPLORADOR DE GUÍAS ================= */
+    .search-bar-row { display: flex; gap: 12px; margin-bottom: 16px; }
+    .btn-search {
+      background: var(--blue); color: #071222; border: none; padding: 0 24px;
+      border-radius: 9px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+    }
+    .filters-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .filter-label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 6px; display: block; }
+    select.form-input { appearance: auto; cursor: pointer; }
+
+    .table-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .btn-export {
+      background: #1e283a; border: 1px solid var(--border); color: var(--blue);
+      padding: 8px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-export:hover { background: #26334a; }
+
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    .data-table th {
+      text-align: left; color: var(--text-dim); font-weight: 600; padding: 11px 12px;
+      border-bottom: 1px solid var(--border); font-size: 0.76rem;
+    }
+    .data-table td { padding: 12px; border-bottom: 1px solid rgba(37, 47, 66, 0.55); }
+    .data-table tbody tr { cursor: pointer; transition: 0.15s; }
+    .data-table tbody tr:hover { background: rgba(77, 163, 255, 0.08); }
+    .city-link { color: var(--blue); font-weight: 500; }
+    .badge-status { padding: 4px 9px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; display: inline-block; }
+    .st-ok { color: var(--green); background: var(--green-bg); }
+    .st-late { color: var(--amber); background: var(--amber-bg); }
+    .st-crit { color: var(--red); background: var(--red-bg); }
+
+    .pagination-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 14px; font-size: 0.78rem; color: var(--text-muted);
+    }
+    .page-btns { display: flex; align-items: center; gap: 10px; }
+    .page-btn {
+      background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main);
+      padding: 5px 11px; border-radius: 6px; cursor: pointer; font-size: 0.78rem;
+    }
+    .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-ai-cta {
+      background: #132c33; border: 1px solid rgba(74, 222, 128, 0.3); color: var(--green);
+      border-radius: 12px; padding: 22px; display: flex; align-items: center; justify-content: space-between;
+      font-weight: 700; font-size: 1rem; cursor: pointer; transition: 0.2s;
+    }
+    .btn-ai-cta:hover { background: #183841; }
+
+    /* ================= ASISTENTE LOGITRACK AI ================= */
+    .engine-banner {
+      background: #112622; border: 1px solid rgba(74, 222, 128, 0.25); border-radius: 10px;
+      padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;
+    }
+    .engine-banner span { color: var(--green); font-size: 0.85rem; font-weight: 600; }
+    .engine-banner small { color: var(--text-dim); font-size: 0.72rem; font-weight: 600; }
+
+    .chat-stream {
+      flex: 1; display: flex; flex-direction: column; gap: 16px;
+      max-height: 410px; overflow-y: auto; padding-right: 6px; margin-bottom: 16px;
+    }
+    .user-bubble {
+      align-self: flex-end; max-width: 68%; background: #1b283d; border: 1px solid rgba(77, 163, 255, 0.25);
+      border-radius: 12px; padding: 14px 18px;
+    }
+    .user-bubble small { display: block; font-size: 0.68rem; font-weight: 700; color: var(--blue); margin-bottom: 5px; letter-spacing: 0.05em; }
+    .user-bubble p { font-size: 0.94rem; line-height: 1.45; }
+
+    .ai-bubble {
+      align-self: flex-start; max-width: 82%; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px 20px;
+    }
+    .ai-bubble-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .ai-bubble-head span { color: var(--green); font-size: 0.8rem; font-weight: 700; }
+    .ai-bubble-head small { color: var(--text-dim); font-size: 0.72rem; }
+    .ai-bubble-text { font-size: 0.9rem; line-height: 1.55; color: #e2e8f0; white-space: pre-wrap; }
+
+    .quick-prompts { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .chip-btn {
+      background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted);
+      padding: 8px 14px; border-radius: 9px; font-size: 0.8rem; cursor: pointer; transition: 0.15s;
+    }
+    .chip-btn:hover { border-color: var(--blue); color: #fff; }
+    .chat-input-bar {
+      display: flex; gap: 10px; background: var(--bg-card); border: 1px solid var(--border);
+      padding: 8px 10px 8px 16px; border-radius: 12px; align-items: center;
+    }
+    .chat-input-bar input {
+      flex: 1; background: transparent; border: none; color: #fff; font-size: 0.92rem; outline: none;
+    }
+    .btn-send-icon {
+      width: 38px; height: 38px; border-radius: 9px; background: var(--blue); color: #071222;
+      border: none; font-weight: 800; font-size: 1.1rem; cursor: pointer;
+    }
+
+    /* ================= FLOTA Y REPORTES ================= */
+    .fleet-top-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; margin-bottom: 18px; }
+    .corridors-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .corridor-card { background: #111621; border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .corridor-tag { font-size: 0.68rem; font-weight: 700; color: var(--red); letter-spacing: 0.06em; margin-bottom: 6px; }
+    .corridor-tag.amber { color: var(--amber); }
+    .corridor-card h4 { font-size: 1.05rem; margin-bottom: 12px; }
+    .road-bar {
+      height: 34px; background: #1c2433; border-radius: 8px; display: flex;
+      align-items: center; justify-content: space-around; padding: 0 18px; margin-bottom: 12px; position: relative;
+    }
+    .road-bar::before { content: ''; position: absolute; left: 12px; right: 12px; border-top: 2px dashed #334155; }
+    .road-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); z-index: 1; }
+    .road-dot.amber { background: var(--amber); }
+
+    .fuel-highlight {
+      background: #112622; border: 1px solid rgba(74, 222, 128, 0.25); border-radius: 10px;
+      padding: 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
+    }
+    .fuel-highlight span { font-size: 0.88rem; font-weight: 600; }
+    .fuel-highlight strong { font-size: 1.4rem; color: var(--green); }
+    .fuel-row { display: flex; justify-content: space-between; padding: 10px 6px; border-bottom: 1px solid var(--border); font-size: 0.86rem; color: var(--text-muted); }
+    .fuel-row strong { color: #fff; }
+
+    .report-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 22px; align-items: center; margin-top: 14px; }
+    .report-preview-card { background: #10151f; border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+    .report-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    .btn-pdf-gen { background: var(--blue); color: #071222; border: none; padding: 12px; border-radius: 9px; font-weight: 700; cursor: pointer; }
+    .btn-pdf-dl { background: #1e283a; border: 1px solid var(--border); color: var(--blue); padding: 12px; border-radius: 9px; font-weight: 700; cursor: pointer; }
+
+    .app-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 0.74rem; color: var(--text-dim);
+    }
+
+    /* Modal detalle guía */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      display: flex; align-items: center; justify-content: center; z-index: 50;
+    }
+    .modal-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 24px; max-width: 520px; width: 92%;
+    }
+    .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; font-size: 0.84rem; }
+    .modal-item small { display: block; color: var(--text-dim); font-size: 0.72rem; }
+  </style>
+</head>
+<body>
+
+  <!-- ================= PANTALLA 01: INICIO DE SESIÓN ================= -->
+  <section id="view-login" class="login-screen">
+    <div class="login-left">
+      <div class="brand"><div class="brand-icon">🚚</div> LogiTrack AI</div>
+      <div>
+        <span class="pill-tag">DATOS QUE OPTIMIZAN RUTAS</span>
+        <h1 class="hero-title">Una logística más eficiente empieza con datos</h1>
+        <p class="hero-sub">Plataforma Inteligente de Gestión Logística y Transporte de Entrega</p>
+
+        <div class="route-graphic">
+          <span class="route-badge">TRAZABILIDAD Y RENDIMIENTO EN RUTA</span>
+          <svg viewBox="0 0 420 130" width="100%" height="125">
+            <line x1="0" y1="35" x2="420" y2="95" stroke="#253147" stroke-width="14" />
+            <line x1="0" y1="35" x2="420" y2="95" stroke="#394966" stroke-width="1.5" stroke-dasharray="6,6" />
+            <line x1="70" y1="130" x2="155" y2="0" stroke="#253147" stroke-width="12" />
+            <line x1="255" y1="130" x2="345" y2="0" stroke="#253147" stroke-width="12" />
+            <polyline points="45,105 130,52 245,88 375,36" fill="none" stroke="#4ade80" stroke-width="3.5" stroke-linecap="round" />
+            <circle cx="130" cy="52" r="6" fill="#4ade80" stroke="#0d121b" stroke-width="2.5" />
+            <circle cx="245" cy="88" r="6" fill="#4ade80" stroke="#0d121b" stroke-width="2.5" />
+            <circle cx="375" cy="36" r="6" fill="#4ade80" stroke="#0d121b" stroke-width="2.5" />
+          </svg>
+        </div>
+
+        <div class="login-metrics">
+          <div><h3>1M</h3><p>1M envíos para analizar</p></div>
+          <div><h3>IA</h3><p>IA logística inteligente</p></div>
+        </div>
+      </div>
+      <div class="login-footer-tags">RUTAS / FLOTA / RENTABILIDAD</div>
+    </div>
+
+    <div class="login-right">
+      <div class="login-box">
+        <div class="step-label">01 / SEGURIDAD Y CONTROL DE ACCESO</div>
+        <h2>Bienvenido de nuevo</h2>
+        <p>Accede a la inteligencia operativa de tu flota</p>
+
+        <div class="form-group">
+          <label>Usuario</label>
+          <input type="email" id="login-email" class="form-input" value="ivan.rivera@logistica-carga.co" placeholder="nombre@logistica-carga.co" />
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input type="password" id="login-pass" class="form-input" value="••••••••••••" />
+        </div>
+        <div class="form-group">
+          <label>Selecciona tu rol</label>
+          <div class="role-selector">
+            <button type="button" class="role-btn" id="role-coord" onclick="seleccionarRol('Coordinador Logístico')">○ Coordinador Logístico</button>
+            <button type="button" class="role-btn active" id="role-analista" onclick="seleccionarRol('Analista de Flota')">● Analista de Flota</button>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="ingresarApp('dashboard')">
+          <span>Ingresar a la Plataforma</span>
+          <span>→</span>
+        </button>
+
+        <a class="public-track-link" onclick="ingresarApp('explorador')">Rastrear Guía sin cuenta - Consulta Pública ↗</a>
+        <div class="security-note">Acceso seguro por perfil · Tus datos están protegidos.</div>
+
+        <div class="demo-notice">
+          <span>CONEXIÓN EN TIEMPO REAL</span>
+          <p>Conectado a FastAPI + dataset_logistica_1M.parquet (1,000,000 registros).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= APLICACIÓN PRINCIPAL (VISTAS 02 A 05) ================= -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div>
+        <div class="brand"><div class="brand-icon">🚚</div> LogiTrack AI</div>
+        <div class="sidebar-sub">GESTIÓN LOGÍSTICA</div>
+
+        <div class="nav-section-title">ESPACIO DE TRABAJO</div>
+        <div class="nav-list">
+          <div class="nav-item active" id="nav-dashboard" onclick="cambiarVista('dashboard')">
+            <span class="nav-num">01</span> Dashboard
+          </div>
+          <div class="nav-item" id="nav-explorador" onclick="cambiarVista('explorador')">
+            <span class="nav-num">02</span> Explorador de Guías
+          </div>
+          <div class="nav-item" id="nav-asistente" onclick="cambiarVista('asistente')">
+            <span class="nav-num">03</span> Asistente IA
+          </div>
+          <div class="nav-item" id="nav-flota" onclick="cambiarVista('flota')">
+            <span class="nav-num">04</span> Flota y Reportes
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="dataset-card">
+          <div class="status-dot-row"><span class="dot-green"></span> DATASET 1M</div>
+          <p>Gestión logística y transporte</p>
+          <small>1,000,000 registros activos</small>
+        </div>
+        <div class="profile-row">
+          <span id="sidebar-role-label">Perfil · Analista de Flota</span>
+          <button class="logout-btn" onclick="cerrarSesion()">Salir</button>
+        </div>
+        <div style="font-size: 0.7rem; color: var(--text-dim); padding-left: 4px;">LogiTrack AI · v1.0</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <!-- ===== VISTA 02: DASHBOARD LOGÍSTICO ===== -->
+      <section id="tab-dashboard">
+        <div class="topbar">
+          <div>
+            <div class="breadcrumb">OPERACIONES / 02</div>
+            <h1 class="page-title">Dashboard logístico</h1>
+            <p class="page-sub">Analítica operativa y financiera en tiempo real</p>
+          </div>
+          <div class="status-pill"><span class="dot-green"></span> Dataset 1M</div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="label">Registros</div>
+            <div class="val c-blue" id="dash-total">1,000,000</div>
+            <div class="sub">Dataset de envíos</div>
+          </div>
+          <div class="kpi-card">
+            <div class="label">Entregas a Tiempo (OTIF)</div>
+            <div class="val c-blue" id="dash-otif">63.2%</div>
+            <div class="sub" id="dash-otif-sub">632,121 envíos puntuales</div>
+          </div>
+          <div class="kpi-card">
+            <div class="label">Anomalías Críticas</div>
+            <div class="val c-green" id="dash-anom">123,068</div>
+            <div class="sub">Alertas detectadas en ruta</div>
+          </div>
+          <div class="kpi-card">
+            <div class="label">Margen Neto Acumulado</div>
+            <div class="val c-green" id="dash-margen">$339.12B</div>
+            <div class="sub">Utilidad neta total (COP)</div>
+          </div>
+        </div>
+
+        <div class="alert-banner">
+          <span>⚠️</span>
+          <span id="dash-alert-text">Monitoreo operativo: 367,879 envíos (36.79%) presentan retrasos y 123,068 registran anomalías críticas en ruta.</span>
+        </div>
+
+        <div class="charts-grid">
+          <div class="panel">
+            <h3>Ciudades con Mayor Origen</h3>
+            <div class="panel-sub" id="dash-city-sub">Bogotá lidera los despachos · 25.0% del total</div>
+            <div class="bar-list" id="cities-bar-container"></div>
+            <div class="panel-foot">* Cifras reales extraídas de dataset_logistica_1M.parquet.</div>
+          </div>
+
+          <div class="panel">
+            <h3>Categorías de Carga</h3>
+            <div class="panel-sub" id="dash-cat-sub">Distribución operativa por tipo de mercancía</div>
+            <div class="donut-wrap">
+              <svg id="donut-svg" width="155" height="155" viewBox="0 0 42 42"></svg>
+              <div class="legend-list" id="donut-legend"></div>
+            </div>
+            <div class="panel-foot" style="margin-top: 24px;">Distribución real según variable categoria_carga.</div>
+          </div>
+        </div>
+
+        <div class="bottom-cards">
+          <div class="panel">
+            <div class="action-tag">DEL DATO A LA ACCIÓN</div>
+            <h3>Optimiza los corredores nacionales</h3>
+            <p class="panel-sub" style="margin-bottom: 0; margin-top: 6px;">Las rutas nacionales promedian $439,938 COP de margen frente a $135,120 COP en rutas regionales.</p>
+          </div>
+          <div class="panel">
+            <h3>Explora el detalle</h3>
+            <p class="panel-sub" style="margin-bottom: 0; margin-top: 4px;">Busca por código de guía, vehículo o conductor.</p>
+            <button class="btn-subtle" onclick="cambiarVista('explorador')">
+              <span>Rastrear guías</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="app-footer">
+          <span>LogiTrack AI · Gestión Logística y Transporte</span>
+          <span>02 / 05</span>
+        </div>
+      </section>
+
+      <!-- ===== VISTA 03: EXPLORADOR DE GUÍAS Y RUTAS ===== -->
+      <section id="tab-explorador" class="hidden">
+        <div class="topbar">
+          <div>
+            <div class="breadcrumb">OPERACIONES / 03</div>
+            <h1 class="page-title">Explorador de guías y rutas</h1>
+            <p class="page-sub">Consulta de despachos · Dataset 1M</p>
+          </div>
+          <div class="status-pill"><span class="dot-green"></span> Dataset 1M</div>
+        </div>
+
+        <div class="panel" style="margin-bottom: 18px;">
+          <div class="search-bar-row">
+            <input type="text" id="exp-search" class="form-input" placeholder="Buscar por código de guía, vehículo o conductor (ej. GUIA-1000004, VEH-0150)..." onkeypress="if(event.key==='Enter') cargarGuias(1)" />
+            <button class="btn-search" onclick="cargarGuias(1)">Buscar</button>
+          </div>
+          <div class="filters-grid">
+            <div>
+              <span class="filter-label">Ciudad Origen</span>
+              <select id="exp-origen" class="form-input" onchange="cargarGuias(1)">
+                <option value="">Todas las ciudades</option>
+              </select>
+            </div>
+            <div>
+              <span class="filter-label">Tipo de Ruta</span>
+              <select id="exp-ruta" class="form-input" onchange="cargarGuias(1)">
+                <option value="">Todas las rutas</option>
+              </select>
+            </div>
+            <div>
+              <span class="filter-label">Nivel de Tráfico</span>
+              <select id="exp-trafico" class="form-input" onchange="cargarGuias(1)">
+                <option value="">Todos los niveles</option>
+              </select>
+            </div>
+            <div>
+              <span class="filter-label">Código de Guía Directo</span>
+              <input type="text" id="exp-guia-directa" class="form-input" placeholder="Ej. GUIA-1000004" onchange="document.getElementById('exp-search').value=this.value; cargarGuias(1);" />
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom: 18px;">
+          <div class="table-header-row">
+            <div>
+              <h3>Registros de despachos</h3>
+              <div class="panel-sub" style="margin-bottom: 0;" id="exp-count-label">Consultando dataset_logistica_1M.parquet...</div>
+            </div>
+            <button class="btn-export" onclick="exportarCSV()">↓ Exportar CSV / Excel</button>
+          </div>
+
+          <div style="overflow-x: auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>codigo_guia</th>
+                  <th>fecha_despacho</th>
+                  <th>ciudad_origen</th>
+                  <th>ciudad_destino</th>
+                  <th>tipo_vehiculo</th>
+                  <th>margen_ganancia_cop</th>
+                  <th>estado_entrega</th>
+                </tr>
+              </thead>
+              <tbody id="guias-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="pagination-row">
+            <span id="exp-page-info">Mostrando registros</span>
+            <div class="page-btns">
+              <button class="page-btn" id="btn-prev-page" onclick="cambiarPagina(-1)">Anterior</button>
+              <span id="exp-page-num">1</span>
+              <button class="page-btn" id="btn-next-page" onclick="cambiarPagina(1)">Siguiente</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-cards">
+          <div class="panel">
+            <div class="action-tag">Trazabilidad y auditoría</div>
+            <p class="panel-sub" style="margin-bottom: 0;">Haz clic sobre cualquier fila de la tabla para auditar costos operativos, tarifas cobradas y cumplimiento SLA (OTIF) por envío.</p>
+          </div>
+          <button class="btn-ai-cta" onclick="analizarGuiaConIA()">
+            <span>Analizar con LogiTrack AI</span>
+            <span>→</span>
+          </button>
+        </div>
+
+        <div class="app-footer">
+          <span>LogiTrack AI · Gestión Logística y Transporte</span>
+          <span>03 / 05</span>
+        </div>
+      </section>
+
+      <!-- ===== VISTA 04: ASISTENTE LOGITRACK AI ===== -->
+      <section id="tab-asistente" class="hidden">
+        <div class="topbar">
+          <div>
+            <div class="breadcrumb">OPERACIONES / 04</div>
+            <h1 class="page-title">Asistente LogiTrack AI</h1>
+            <p class="page-sub">Inteligencia aplicada a la cadena de suministro</p>
+          </div>
+          <div class="status-pill"><span class="dot-green"></span> Groq · Llama IA</div>
+        </div>
+
+        <div class="engine-banner">
+          <span>● 🤖 Motor IA: Groq API · Llama Conectado</span>
+          <small>ENDPOINT POST /api/chat · DATASET 1M</small>
+        </div>
+
+        <div class="chat-stream" id="chat-stream">
+          <div class="ai-bubble">
+            <div class="ai-bubble-head">
+              <span>✦ LogiTrack AI</span>
+              <small>Conectado a 1,000,000 registros</small>
+            </div>
+            <div class="ai-bubble-text">Hola. Estoy conectado al repositorio de 1,000,000 de envíos logísticos. Puedes consultarme métricas generales, rentabilidad por ruta, impacto del tráfico o el estado exacto de una guía (ej: GUIA-1000004) o vehículo (ej: VEH-0150).</div>
+          </div>
+        </div>
+
+        <div class="quick-prompts">
+          <button class="chip-btn" onclick="enviarRapido('¿Qué tipo de ruta deja mayor margen de ganancia promedio?')">Rentabilidad por tipo de ruta</button>
+          <button class="chip-btn" onclick="enviarRapido('¿Cómo afecta el nivel de tráfico crítico a los retrasos en las entregas comparado con los demás niveles?')">Impacto del tráfico crítico</button>
+          <button class="chip-btn" onclick="enviarRapido('Consúltame todos los detalles operativos y financieros de la guía GUIA-1000004.')">Consultar guía GUIA-1000004</button>
+          <button class="chip-btn" onclick="enviarRapido('¿Cuál es el historial de viajes, consumo de combustible y alertas de mantenimiento del vehículo VEH-0150?')">Historial vehículo VEH-0150</button>
+        </div>
+
+        <div class="chat-input-bar">
+          <input type="text" id="chat-input" placeholder="Escribe tu consulta logística aquí..." onkeypress="if(event.key==='Enter') enviarMensajeChat()" />
+          <button class="btn-send-icon" onclick="enviarMensajeChat()">↑</button>
+        </div>
+
+        <div class="app-footer">
+          <span>LogiTrack AI · Gestión Logística y Transporte</span>
+          <span>04 / 05</span>
+        </div>
+      </section>
+
+      <!-- ===== VISTA 05: FLOTA, ALERTAS Y REPORTES ===== -->
+      <section id="tab-flota" class="hidden">
+        <div class="topbar">
+          <div>
+            <div class="breadcrumb">OPERACIONES / 05</div>
+            <h1 class="page-title">Flota, alertas y reportes</h1>
+            <p class="page-sub">Auditoría vehicular y toma de decisiones</p>
+          </div>
+          <div class="status-pill"><span class="dot-green"></span> Dataset 1M</div>
+        </div>
+
+        <div class="fleet-top-grid">
+          <div class="panel">
+            <h3>Corredores con tráfico crítico</h3>
+            <div class="panel-sub">Seguimiento prioritario · Impacto en retrasos (OTIF)</div>
+            <div class="corridors-grid">
+              <div class="corridor-card">
+                <div class="corridor-tag">01 / RUTA NACIONAL</div>
+                <h4>Bogotá → Medellín</h4>
+                <div class="road-bar">
+                  <span class="road-dot"></span><span class="road-dot"></span><span class="road-dot"></span>
+                </div>
+                <div style="font-size: 0.82rem; font-weight: 600; margin-bottom: 4px;">Control de tráfico crítico y peajes</div>
+                <div style="font-size: 0.74rem; color: var(--text-muted);" id="flota-bog-sub">250,277 despachos originados en Bogotá</div>
+              </div>
+              <div class="corridor-card">
+                <div class="corridor-tag amber">02 / RUTA NACIONAL</div>
+                <h4>Medellín → Cali</h4>
+                <div class="road-bar">
+                  <span class="road-dot amber"></span><span class="road-dot amber"></span><span class="road-dot amber"></span>
+                </div>
+                <div style="font-size: 0.82rem; font-weight: 600; margin-bottom: 4px;">Monitoreo de flota pesada (Tractomula)</div>
+                <div style="font-size: 0.74rem; color: var(--text-muted);">Margen promedio nacional: $439,938 COP</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Costo medio de combustible</h3>
+            <div class="panel-sub">Promedio por tipología de vehículo</div>
+            <div id="fuel-vehicles-list"></div>
+            <div class="panel-foot" id="flota-fuel-total">Consumo total acumulado conciliado en 1M de envíos.</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3>Reportes ejecutivos de operación</h3>
+            <span style="color: var(--blue); font-size: 0.74rem; font-weight: 700;">REPORTE CORPORATIVO</span>
+          </div>
+          <div class="report-grid">
+            <div class="report-preview-card">
+              <div class="action-tag">LOGITRACK AI / REPORTE 0011</div>
+              <h3 style="font-size: 1.25rem; margin-bottom: 8px;">Logística eficiente, decisiones informadas.</h3>
+              <p class="panel-sub" style="margin-bottom: 10px;">Rentabilidad por ruta · Consumo de combustible · Anomalías críticas</p>
+              <span style="color: var(--amber); font-size: 0.72rem; font-weight: 700;">DATASET_LOGISTICA_1M.PARQUET</span>
+            </div>
+
+            <div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                <div>
+                  <span class="filter-label">Tipo de Ruta</span>
+                  <select id="rep-ruta" class="form-input">
+                    <option value="Todas">Todas las rutas (Nacional / Regional)</option>
+                    <option value="Nacional">Ruta Nacional</option>
+                    <option value="Regional">Ruta Regional</option>
+                  </select>
+                </div>
+                <div>
+                  <span class="filter-label">Periodo</span>
+                  <select id="rep-trimestre" class="form-input">
+                    <option value="Q4 2026">Trimestre Q4 2026</option>
+                    <option value="Q3 2026">Trimestre Q3 2026</option>
+                    <option value="Anual 2026">Consolidado Anual 2026</option>
+                  </select>
+                </div>
+              </div>
+              <div style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.6;">
+                ✓ Incluir auditoría de flota y alertas de mantenimiento<br/>
+                ✓ Incluir márgenes netos y cumplimiento OTIF (63.21%)
+              </div>
+              <div class="report-btns">
+                <button class="btn-pdf-gen" onclick="window.print()">Imprimir / Guardar PDF</button>
+                <button class="btn-pdf-dl" onclick="descargarReporteEjecutivo()">↓ Descargar Reporte</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-footer">
+          <span><span style="color: var(--green);">●</span> Control de calidad: cifras conciliadas directamente con el repositorio de 1,000,000 de registros logísticos.</span>
+          <span>05 / 05</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL DETALLE DE GUÍA -->
+  <div id="guia-modal" class="modal-backdrop hidden" onclick="if(event.target===this) cerrarModal()">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="modal-guia-title">Detalle de Guía</h3>
+        <button onclick="cerrarModal()" style="background:none; border:none; color:#fff; font-size:1.2rem; cursor:pointer;">✕</button>
+      </div>
+      <div class="modal-grid" id="modal-guia-body"></div>
+      <button class="btn-primary" style="margin-top: 8px;" onclick="consultarGuiaDesdeModal()">
+        <span>Auditar esta guía con LogiTrack AI</span>
+        <span>→</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let rolActual = "Analista de Flota";
+    let paginaActual = 1;
+    let guiaSeleccionadaModal = "";
+
+    function seleccionarRol(rol) {
+      rolActual = rol;
+      document.getElementById('role-coord').classList.toggle('active', rol === 'Coordinador Logístico');
+      document.getElementById('role-coord').innerText = (rol === 'Coordinador Logístico' ? '● ' : '○ ') + 'Coordinador Logístico';
+      document.getElementById('role-analista').classList.toggle('active', rol === 'Analista de Flota');
+      document.getElementById('role-analista').innerText = (rol === 'Analista de Flota' ? '● ' : '○ ') + 'Analista de Flota';
+    }
+
+    function ingresarApp(vistaInicial) {
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('sidebar-role-label').innerText = 'Perfil · ' + rolActual;
+      cambiarVista(vistaInicial);
+      cargarDatosDashboard();
+      cargarGuias(1);
+    }
+
+    function cerrarSesion() {
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('view-login').classList.remove('hidden');
+    }
+
+    function cambiarVista(vista) {
+      ['dashboard', 'explorador', 'asistente', 'flota'].forEach(v => {
+        document.getElementById('tab-' + v).classList.add('hidden');
+        document.getElementById('nav-' + v).classList.remove('active');
+      });
+      document.getElementById('tab-' + vista).classList.remove('hidden');
+      document.getElementById('nav-' + vista).classList.add('active');
+    }
+
+    async function cargarDatosDashboard() {
+      try {
+        const res = await fetch('/api/dashboard');
+        const d = await res.json();
+
+        document.getElementById('dash-total').innerText = d.total_envios;
+        document.getElementById('dash-otif').innerText = d.puntualidad;
+        document.getElementById('dash-otif-sub').innerText = d.entregas_tiempo + ' envíos puntuales';
+        document.getElementById('dash-anom').innerText = d.anomalias;
+        document.getElementById('dash-margen').innerText = d.ganancia_total;
+        document.getElementById('dash-alert-text').innerText =
+          `Monitoreo operativo: ${d.retrasos} envíos (${d.retrasos_pct}) presentan retrasos y ${d.anomalias} registran anomalías críticas en ruta.`;
+
+        // Barras de ciudades origen
+        const citiesEntries = Object.entries(d.ciudades_origen);
+        const maxCity = citiesEntries[0][1];
+        document.getElementById('dash-city-sub').innerText =
+          `${citiesEntries[0][0]} lidera los despachos · ${(citiesEntries[0][1] / 10000).toFixed(1)}% del total`;
+
+        const barContainer = document.getElementById('cities-bar-container');
+        barContainer.innerHTML = '';
+        citiesEntries.forEach(([ciudad, cant], idx) => {
+          const pct = Math.round((cant / maxCity) * 100);
+          barContainer.innerHTML += `
+            <div class="bar-row">
+              <span>${ciudad}</span>
+              <div class="bar-track"><div class="bar-fill ${idx === 0 ? 'top' : ''}" style="width:${pct}%"></div></div>
+              <span class="bar-val ${idx === 0 ? 'top' : ''}">${cant.toLocaleString()}</span>
+            </div>`;
+        });
+
+        // Gráfico de dona Categorías de Carga
+        const catEntries = Object.entries(d.categorias_carga);
+        const totalCats = catEntries.reduce((acc, [, v]) => acc + v, 0);
+        const colores = ['#4da3ff', '#4ade80', '#a78bfa', '#64748b', '#fbbf24'];
+        const svg = document.getElementById('donut-svg');
+        const legend = document.getElementById('donut-legend');
+        svg.innerHTML = '<circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#1e2636" stroke-width="5"></circle>';
+        legend.innerHTML = '';
+
+        let offset = 25;
+        catEntries.forEach(([cat, cant], idx) => {
+          const pct = (cant / totalCats) * 100;
+          const color = colores[idx % colores.length];
+          svg.innerHTML += `<circle cx="21" cy="21" r="15.915" fill="transparent" stroke="${color}" stroke-width="5" stroke-dasharray="${pct} ${100 - pct}" stroke-dashoffset="${offset}"></circle>`;
+          offset -= pct;
+          legend.innerHTML += `<div class="legend-item"><span class="legend-dot" style="background:${color}"></span><span>${cat} (${cant.toLocaleString()})</span></div>`;
+        });
+
+        // Poblar filtros del explorador
+        const selOrigen = document.getElementById('exp-origen');
+        d.filtros.ciudades.forEach(c => selOrigen.innerHTML += `<option value="${c}">${c}</option>`);
+        const selRuta = document.getElementById('exp-ruta');
+        d.filtros.rutas.forEach(r => selRuta.innerHTML += `<option value="${r}">${r}</option>`);
+        const selTraf = document.getElementById('exp-trafico');
+        d.filtros.traficos.forEach(t => selTraf.innerHTML += `<option value="${t}">${t}</option>`);
+
+        // Vista 05: Combustible por vehículo
+        const fuelEntries = Object.entries(d.combustible_vehiculo).sort((a, b) => b[1] - a[1]);
+        const fuelList = document.getElementById('fuel-vehicles-list');
+        fuelList.innerHTML = '';
+        fuelEntries.forEach(([veh, costo], idx) => {
+          if (idx === 0) {
+            fuelList.innerHTML += `<div class="fuel-highlight"><span>${veh}</span><strong>$${Number(costo).toLocaleString()} COP</strong></div>`;
+          } else {
+            fuelList.innerHTML += `<div class="fuel-row"><span>${veh}</span><strong>$${Number(costo).toLocaleString()} COP</strong></div>`;
+          }
+        });
+        document.getElementById('flota-fuel-total').innerText = `Consumo total acumulado: ${d.combustible_total} en 1M de envíos.`;
+      } catch (err) {
+        console.error('Error cargando dashboard:', err);
+      }
+    }
+
+    async function cargarGuias(page = 1) {
+      paginaActual = page;
+      const q = document.getElementById('exp-search').value;
+      const origen = document.getElementById('exp-origen').value;
+      const ruta = document.getElementById('exp-ruta').value;
+      const trafico = document.getElementById('exp-trafico').value;
+
+      const params = new URLSearchParams({ q, origen, ruta, trafico, page, limit: 7 });
+      const res = await fetch('/api/guias?' + params.toString());
+      const data = await res.json();
+
+      document.getElementById('exp-count-label').innerText = `${data.total.toLocaleString()} registros encontrados · dataset_logistica_1M.parquet`;
+      document.getElementById('exp-page-info').innerText = `Mostrando página ${data.page} de ${Math.max(1, Math.ceil(data.total / data.limit)).toLocaleString()}`;
+      document.getElementById('exp-page-num').innerText = data.page;
+      document.getElementById('btn-prev-page').disabled = data.page <= 1;
+      document.getElementById('btn-next-page').disabled = data.page * data.limit >= data.total;
+
+      const tbody = document.getElementById('guias-tbody');
+      tbody.innerHTML = '';
+      data.registros.forEach(r => {
+        let badgeClass = 'st-ok';
+        let estadoTexto = r.estado_entrega || 'Entregado a Tiempo';
+        if (r.anomalia_operativa) { badgeClass = 'st-crit'; estadoTexto = 'Anomalía Crítica'; }
+        else if (estadoTexto.toLowerCase().includes('retraso')) { badgeClass = 'st-late'; }
+
+        const tr = document.createElement('tr');
+        tr.onclick = () => abrirModalGuia(r);
+        tr.innerHTML = `
+          <td><strong>${r.codigo_guia}</strong></td>
+          <td>${r.fecha_despacho}</td>
+          <td class="city-link">${r.ciudad_origen}</td>
+          <td>${r.ciudad_destino}</td>
+          <td>${r.tipo_vehiculo}</td>
+          <td>$${Number(r.margen_ganancia_cop).toLocaleString()} COP</td>
+          <td><span class="badge-status ${badgeClass}">${estadoTexto}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function cambiarPagina(delta) {
+      if (paginaActual + delta >= 1) cargarGuias(paginaActual + delta);
+    }
+
+    function exportarCSV() {
+      const q = document.getElementById('exp-search').value;
+      const origen = document.getElementById('exp-origen').value;
+      const ruta = document.getElementById('exp-ruta').value;
+      const trafico = document.getElementById('exp-trafico').value;
+      const params = new URLSearchParams({ q, origen, ruta, trafico });
+      window.location.href = '/api/exportar-csv?' + params.toString();
+    }
+
+    function descargarReporteEjecutivo() {
+      const ruta = document.getElementById('rep-ruta').value;
+      const trimestre = document.getElementById('rep-trimestre').value;
+      const params = new URLSearchParams({ ruta, trimestre });
+      window.location.href = '/api/reporte-ejecutivo?' + params.toString();
+    }
+
+    function abrirModalGuia(r) {
+      guiaSeleccionadaModal = r.codigo_guia;
+      document.getElementById('modal-guia-title').innerText = `Auditoría de Guía · ${r.codigo_guia}`;
+      document.getElementById('modal-guia-body').innerHTML = `
+        <div class="modal-item"><small>Ruta</small><strong>${r.ciudad_origen} → ${r.ciudad_destino}</strong></div>
+        <div class="modal-item"><small>Tipo de Ruta / Tráfico</small><strong>${r.tipo_ruta} · ${r.nivel_trafico}</strong></div>
+        <div class="modal-item"><small>Vehículo / Conductor</small><strong>${r.id_vehiculo} · ${r.id_conductor}</strong></div>
+        <div class="modal-item"><small>Categoría / Distancia</small><strong>${r.categoria_carga} · ${r.distancia_km} km</strong></div>
+        <div class="modal-item"><small>Costo Operativo</small><strong>$${Number(r.costo_operativo_total_cop).toLocaleString()} COP</strong></div>
+        <div class="modal-item"><small>Margen Neto</small><strong style="color:var(--green)">$${Number(r.margen_ganancia_cop).toLocaleString()} COP</strong></div>
+      `;
+      document.getElementById('guia-modal').classList.remove('hidden');
+    }
+
+    function cerrarModal() {
+      document.getElementById('guia-modal').classList.add('hidden');
+    }
+
+    function consultarGuiaDesdeModal() {
+      cerrarModal();
+      cambiarVista('asistente');
+      enviarRapido(`Consúltame todos los detalles operativos y financieros de la guía ${guiaSeleccionadaModal}.`);
+    }
+
+    function analizarGuiaConIA() {
+      const q = document.getElementById('exp-search').value.trim();
+      cambiarVista('asistente');
+      if (q) {
+        enviarRapido(`Analiza los registros asociados a ${q}.`);
+      } else {
+        enviarRapido('¿Cuál es el resumen general de envíos, puntualidad y ganancia neta del sistema?');
+      }
+    }
+
+    function enviarRapido(pregunta) {
+      document.getElementById('chat-input').value = pregunta;
+      enviarMensajeChat();
+    }
+
+    async function enviarMensajeChat() {
+      const input = document.getElementById('chat-input');
+      const texto = input.value.trim();
+      if (!texto) return;
+
+      const stream = document.getElementById('chat-stream');
+      stream.innerHTML += `
+        <div class="user-bubble">
+          <small>TÚ · ${rolActual.toUpperCase()}</small>
+          <p>${texto}</p>
+        </div>`;
+      input.value = '';
+
+      const botMsg = document.createElement('div');
+      botMsg.className = 'ai-bubble';
+      botMsg.innerHTML = `
+        <div class="ai-bubble-head">
+          <span>✦ LogiTrack AI</span>
+          <small>Analizando 1,000,000 registros...</small>
+        </div>
+        <div class="ai-bubble-text">Consultando repositorio y calculando respuesta...</div>`;
+      stream.appendChild(botMsg);
+      stream.scrollTop = stream.scrollHeight;
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mensaje: texto, rol: rolActual })
+        });
+        const data = await res.json();
+        const textoLimpio = data.respuesta
+          .replace(/\*\*(.*?)\*\*/g, '$1')
+          .replace(/\*/g, '')
+          .replace(/^#+\s*/gm, '')
+          .replace(/≈\s*/g, '')
+          .replace(/(\d+),(\d+)%/g, '$1.$2%');
+
+        botMsg.querySelector('small').innerText = 'Respuesta en tiempo real';
+        botMsg.querySelector('.ai-bubble-text').innerText = textoLimpio;
+        stream.scrollTop = stream.scrollHeight;
+      } catch (e) {
+        botMsg.querySelector('.ai-bubble-text').innerText = 'Error al conectar con el servidor.';
+      }
+    }
+  </script>
+</body>
+</html>
